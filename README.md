@@ -12,7 +12,7 @@ The site of [Parseh](https://github.com/parseh-io/Parseh), served by GitHub Page
 | `examples/sources/` | What the examples are made from: the exercises of each deck as Markdown, their pictures, and `build.py`, which has a Parseh checkout make the decks again. |
 | `404.html` | What any address with no page answers, under the whole domain (the guide's too). |
 | `assets/site.css` | Parseh's colours and faces. The curtain is CSS alone: a block that sticks when only its last strip, the bar, is left. |
-| `assets/site.js` | How far up the curtain is (the words fade, the bar appears); the excerpt's phrase glosses; the latest release and the list of releases; the notice a phone gets instead of the download button. |
+| `assets/site.js` | How far up the curtain is (the words fade, the bar appears); the excerpt's phrase glosses; the latest release and the list of releases, for computers and for Android; the APK alone on an Android device, and the notice an iPhone or an iPad gets instead of the download buttons. |
 | `CNAME` | The domain GitHub Pages serves this repository at. |
 
 The guide is not here: it is published at `parseh.io/guide` by the repository `guide` of the same organisation.
@@ -49,7 +49,7 @@ page whenever either file changes, so the new pages ask for the new files.
 
 ## Where the releases are
 
-`REPO` at the top of `assets/site.js`, and the plain links (the ones that work with scripts off) in
+`REPO` and `ANDROID_REPO` at the top of `assets/site.js`, and the plain links (the ones that work with scripts off) in
 `index.html`, `downloads/index.html` and `404.html`. When Parseh's repository moves, change them together.
 
 ## Trying it

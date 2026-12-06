@@ -13,8 +13,8 @@
 <link rel="icon" type="image/png" href="/assets/parseh-192.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/NotoNastaliqUrdu.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=11">
-<script src="/assets/site.js?v=11" defer></script>
+<link rel="stylesheet" href="/assets/site.css?v=12">
+<script src="/assets/site.js?v=12" defer></script>
 </head>
 <body>
 <header class="bar alone">
@@ -30,9 +30,18 @@
   <div class="sheet">
     <h1>Downloads</h1>
     <p class="sub">Every released version of Parseh, the newest first. How to install one is in <a href="/guide/site/getting-started/installing.html">the guide</a>.</p>
-    <p class="onphone" data-phone hidden>Parseh is installed on a computer, not on a phone or a tablet: open <b>parseh.io</b> on the computer and download it there. Once it runs, this device can use it through the browser.</p>
-    <ul class="releases" data-releases></ul>
-    <p class="note" data-releases-note>The list is read from GitHub when this page opens. If it does not appear, every version is on <a href="https://github.com/parseh-io/Parseh/releases">Parseh's releases page on GitHub</a>.</p>
+    <p class="onphone" data-phone hidden>On an iPhone or an iPad, Parseh is installed on a computer: open <b>parseh.io</b> on the computer and download it there. Once it runs, this device can use it through the browser.</p>
+    <section class="rel" data-rel="computer" aria-labelledby="rel-computer">
+      <h2 id="rel-computer">For your computer</h2>
+      <ul class="releases" data-releases></ul>
+      <p class="note" data-releases-note>The list is read from GitHub when this page opens. If it does not appear, every version is on <a href="https://github.com/parseh-io/Parseh/releases">Parseh's releases page on GitHub</a>.</p>
+    </section>
+    <section class="rel" data-rel="android" aria-labelledby="rel-android">
+      <h2 id="rel-android">For Android</h2>
+      <p class="note">An APK for Android 8 or later, on phones and tablets.</p>
+      <ul class="releases" data-apks></ul>
+      <p class="note" data-apks-note>The list is read from GitHub when this page opens. If it does not appear, every version is on <a href="https://github.com/parseh-io/Parseh-android/releases">the Android releases page on GitHub</a>.</p>
+    </section>
   </div>
   <footer>Parseh application: GPL-3.0-or-later · <a href="https://github.com/parseh-io/Parseh">GitHub</a><br>Website code: MIT · Content © 2026 Bruno Ursino · <a href="/licensing/">Licensing &amp; sharing</a></footer>
 </main>

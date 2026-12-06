@@ -4,10 +4,11 @@
 (function () {
   'use strict';
 
-  // WHERE PARSEH'S RELEASES ARE.  The one place to change when the repository
+  // WHERE PARSEH'S RELEASES ARE.  The one place to change when a repository
   // moves (and the plain links in index.html, downloads/index.html, 404.html).
   var REPO = 'parseh-io/Parseh';
-  var API = 'https://api.github.com/repos/' + REPO + '/releases?per_page=100';
+  var ANDROID_REPO = 'parseh-io/Parseh-android';
+  var api = function (repo) { return 'https://api.github.com/repos/' + repo + '/releases?per_page=100'; };
 
   var root = document.documentElement;
   root.classList.add('js');
@@ -235,15 +236,17 @@
 
   // ── the releases ─────────────────────────────────────────────────────
   var button = document.querySelector('[data-latest]');
+  var apkButton = document.querySelector('[data-apk]');
   var list = document.querySelector('[data-releases]');
+  var apkList = document.querySelector('[data-apks]');
 
   function size(bytes) { return Math.round(bytes / 1048576) + ' MB'; }
-  function zipOf(r) {
-    return (r.assets || []).filter(function (a) { return /\.zip$/.test(a.name); })[0];
+  function assetOf(r, re) {
+    return (r.assets || []).filter(function (a) { return re.test(a.name); })[0];
   }
-  function sumOf(r) {
-    return (r.assets || []).filter(function (a) { return /\.sha256$/.test(a.name); })[0];
-  }
+  function zipOf(r) { return assetOf(r, /\.zip$/); }
+  function apkOf(r) { return assetOf(r, /\.apk$/); }
+  function sumOf(r) { return assetOf(r, /\.sha256$/); }
   function el(tag, cls, text) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -252,21 +255,57 @@
   }
   function link(cls, text, href) { var a = el('a', cls, text); a.href = href; return a; }
 
-  // Parseh is installed on a computer: a phone or a tablet is told so, and is
+  // An Android device is offered the APK and nothing else; an iPhone or an
+  // iPad (or another phone) is told Parseh is installed on a computer, and is
   // not handed a zip it can do nothing with
   var ua = navigator.userAgent || '';
-  var phone = !!(navigator.userAgentData && navigator.userAgentData.mobile) ||
-    /Android|iPhone|iPad|iPod|Mobile/i.test(ua) ||
+  var android = /Android/i.test(ua) ||
+    !!(navigator.userAgentData && navigator.userAgentData.platform === 'Android');
+  var phone = android || !!(navigator.userAgentData && navigator.userAgentData.mobile) ||
+    /iPhone|iPad|iPod|Mobile/i.test(ua) ||
     (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);   // an iPad says it is a Mac
   var notice = document.querySelector('.dl[data-phone]');
-  if (phone) {
+  if (android) {
+    root.classList.add('android');
+    if (button) button.hidden = true;
+    // the Android releases first
+    var secs = document.querySelectorAll('.rel');
+    if (secs.length === 2 && secs[1].getAttribute('data-rel') === 'android')
+      secs[0].parentNode.insertBefore(secs[1], secs[0]);
+  } else if (phone) {
     Array.prototype.forEach.call(document.querySelectorAll('[data-phone]'), function (e) { e.hidden = false; });
     if (button && notice) button.hidden = true;
+    if (apkButton) apkButton.hidden = true;
+  }
+
+  function date(r) {
+    return new Date(r.published_at).toLocaleDateString('en-GB',
+      {day: 'numeric', month: 'long', year: 'numeric'});
+  }
+  // one row of a list: the name, the date, what changed, the checksum, the file
+  function row(name, newest, r, file) {
+    var s = sumOf(r), li = el('li');
+    li.appendChild(el('span', 'v', name));
+    if (newest) li.appendChild(el('span', 'newest', 'latest'));
+    li.appendChild(el('span', 'when', date(r)));
+    li.appendChild(link('', 'What changed', r.html_url));
+    if (s) li.appendChild(link('', 'Checksum', s.browser_download_url));
+    li.appendChild(link('zip', 'Download · ' + size(file.size), file.browser_download_url));
+    return li;
+  }
+  function fill(ul, items, noteSel) {
+    ul.textContent = '';
+    items.forEach(function (li) { ul.appendChild(li); });
+    var note = document.querySelector(noteSel);
+    if (note) note.hidden = true;
+  }
+  // what a person installs: published, not a rehearsal, with its file
+  function published(all, fileOf) {
+    return all.filter(function (r) { return !r.draft && !r.prerelease && fileOf(r); });
   }
 
   function show(all) {
-    // what a person installs: published, not a rehearsal, with its zip
-    var rs = all.filter(function (r) { return !r.draft && !r.prerelease && zipOf(r); });
+    var rs = published(all, zipOf);
     if (!rs.length) return;
     if (button) {
       var z = zipOf(rs[0]);
@@ -276,42 +315,51 @@
       if (notice) notice.querySelector('small').textContent =
         'Open parseh.io there to download it · the latest version is ' + rs[0].tag_name;
     }
-    if (list) {
-      list.textContent = '';
-      rs.forEach(function (r, i) {
-        var z = zipOf(r), s = sumOf(r), li = el('li');
-        li.appendChild(el('span', 'v', 'Parseh ' + r.tag_name));
-        if (i === 0) li.appendChild(el('span', 'newest', 'latest'));
-        var d = new Date(r.published_at);
-        li.appendChild(el('span', 'when', d.toLocaleDateString('en-GB',
-          {day: 'numeric', month: 'long', year: 'numeric'})));
-        li.appendChild(link('', 'What changed', r.html_url));
-        if (s) li.appendChild(link('', 'Checksum', s.browser_download_url));
-        li.appendChild(link('zip', 'Download · ' + size(z.size), z.browser_download_url));
-        list.appendChild(li);
-      });
-      var note = document.querySelector('[data-releases-note]');
-      if (note) note.hidden = true;
-    }
+    if (list) fill(list, rs.map(function (r, i) {
+      return row('Parseh ' + r.tag_name, i === 0, r, zipOf(r));
+    }), '[data-releases-note]');
   }
 
-  // one question to GitHub per visit, not per page
-  var KEY = 'parseh-releases';
-  var kept = null;
-  try { kept = JSON.parse(sessionStorage.getItem(KEY)); } catch (e) {}
-  if (kept) { show(kept); return; }
-  fetch(API, {headers: {Accept: 'application/vnd.github+json'}})
-    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(function (all) {
-      var slim = all.map(function (r) {
-        return {tag_name: r.tag_name, draft: r.draft, prerelease: r.prerelease,
-                published_at: r.published_at, html_url: r.html_url,
-                assets: (r.assets || []).map(function (a) {
-                  return {name: a.name, size: a.size, browser_download_url: a.browser_download_url};
-                })};
-      });
-      try { sessionStorage.setItem(KEY, JSON.stringify(slim)); } catch (e) {}
-      show(slim);
-    })
-    .catch(function () { /* the plain links of the page stand */ });
+  // an Android tag is android-<Parseh's version>-<build>
+  function androidName(r) {
+    var m = /^android-(.+)-(\d+)$/.exec(r.tag_name);
+    return m ? 'Parseh ' + m[1] + ' (' + m[2] + ')' : (r.name || r.tag_name);
+  }
+  function showApks(all) {
+    var rs = published(all, apkOf);
+    if (!rs.length) return;
+    if (apkButton) {
+      var a = apkOf(rs[0]);
+      apkButton.href = a.browser_download_url;
+      var m = /^android-(.+)-\d+$/.exec(rs[0].tag_name);
+      apkButton.querySelector('small').textContent =
+        'Parseh ' + (m ? m[1] : rs[0].tag_name) + ' · APK, ' + size(a.size);
+    }
+    if (apkList) fill(apkList, rs.map(function (r, i) {
+      return row(androidName(r), i === 0, r, apkOf(r));
+    }), '[data-apks-note]');
+  }
+
+  // one question to GitHub per repository per visit, not per page
+  function releases(repo, key, then) {
+    var kept = null;
+    try { kept = JSON.parse(sessionStorage.getItem(key)); } catch (e) {}
+    if (kept) { then(kept); return; }
+    fetch(api(repo), {headers: {Accept: 'application/vnd.github+json'}})
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function (all) {
+        var slim = all.map(function (r) {
+          return {tag_name: r.tag_name, name: r.name, draft: r.draft, prerelease: r.prerelease,
+                  published_at: r.published_at, html_url: r.html_url,
+                  assets: (r.assets || []).map(function (a) {
+                    return {name: a.name, size: a.size, browser_download_url: a.browser_download_url};
+                  })};
+        });
+        try { sessionStorage.setItem(key, JSON.stringify(slim)); } catch (e) {}
+        then(slim);
+      })
+      .catch(function () { /* the plain links of the page stand */ });
+  }
+  if (button || list) releases(REPO, 'parseh-releases', show);
+  if (apkButton || apkList) releases(ANDROID_REPO, 'parseh-android-releases', showApks);
 })();

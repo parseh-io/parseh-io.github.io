@@ -13,8 +13,8 @@
 <link rel="icon" type="image/png" href="/assets/parseh-192.png">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="preload" href="/assets/fonts/NotoNastaliqUrdu.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/assets/site.css?v=11">
-<script src="/assets/site.js?v=11" defer></script>
+<link rel="stylesheet" href="/assets/site.css?v=12">
+<script src="/assets/site.js?v=12" defer></script>
 </head>
 <body>
 <div id="top"></div>
@@ -36,14 +36,20 @@
       <li><bdi lang="ca">català</bdi><span aria-hidden="true">•</span></li>
       <li><bdi lang="zh">中文</bdi></li>
     </ul>
-    <a class="dl" data-latest href="https://github.com/parseh-io/Parseh/releases/latest">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg>
-      <span><b>Download the latest version</b><small>from Parseh's releases on GitHub</small></span>
-    </a>
-    <p class="dl phone" data-phone hidden>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
-      <span><b>Parseh is installed on a computer</b><small>Open parseh.io there to download it</small></span>
-    </p>
+    <div class="dls">
+      <a class="dl" data-latest href="https://github.com/parseh-io/Parseh/releases/latest">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m6.5 10.5 5.5 5.5 5.5-5.5"/><path d="M4 20h16"/></svg>
+        <span><b>Download for your computer</b><small>from Parseh's releases on GitHub</small></span>
+      </a>
+      <a class="dl apk" data-apk href="https://github.com/parseh-io/Parseh-android/releases/latest/download/parseh-android.apk">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 7v7"/><path d="m9 11.5 3 3 3-3"/><path d="M10.5 18.5h3"/></svg>
+        <span><b>Download for Android</b><small>APK · Android 8 or later</small></span>
+      </a>
+      <p class="dl phone" data-phone hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+        <span><b>Parseh is installed on a computer</b><small>Open parseh.io there to download it</small></span>
+      </p>
+    </div>
     <p class="alpha">Parseh is in its alpha releases: it works, and it is still changing.</p>
   </div>
   <button class="more" type="button" aria-label="Go on to the site">
@@ -61,7 +67,7 @@
 </div>
 <main>
   <div class="features" id="features">
-    <p class="features-note">Parseh also works on phones and tablets through its <a href="/guide/getting-started/mobile-mode.html#parseh-as-an-app">web apps</a>.</p>
+    <p class="features-note">On Android Parseh is an app; on iPhone and iPad it runs as a <a href="/guide/getting-started/mobile-mode.html#parseh-as-an-app">web app</a>.</p>
     <section class="feature" aria-labelledby="repetition-title">
       <p class="feature-label">Exercises &amp; Markdown Studio</p>
       <h2 id="repetition-title">Spaced repetition</h2>
